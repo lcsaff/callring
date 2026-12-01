@@ -31,9 +31,23 @@
         <service android:name=".RecordingJobService" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE" />
         <service android:name=".CallCaptureService" android:exported="false" android:foregroundServiceType="microphone" />
         <activity android:name="com.greatwall.callring.ui.app.CallringActivity" android:exported="true" android:enableOnBackInvokedCallback="true" android:windowSoftInputMode="adjustResize">
+        </activity>
+        <activity-alias android:name=".DefaultLauncher" android:targetActivity="com.greatwall.callring.ui.app.CallringActivity" android:exported="true" android:enabled="true" android:icon="@mipmap/ic_launcher" android:label="@string/callring_app_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".PhoneLauncher" android:targetActivity="com.greatwall.callring.ui.app.CallringActivity" android:exported="true" android:enabled="false" android:icon="@drawable/ic_phone_launcher" android:label="@string/phone_launcher_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity android:name=".platform.launcher.LauncherSettingsActivity" android:exported="false">
+            <intent-filter>
+                <action android:name="com.greatwall.callring.LAUNCHER_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
         <service android:name=".RuleScreeningService" android:exported="true"

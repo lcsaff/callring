@@ -54,12 +54,15 @@ import com.greatwall.callring.ui.feature.update.AppUpdateViewModel
             ScoreSettingsScreen(state, draft, mutation, onBack, model::refresh, model::edit, model::reset)
         }
         SettingsPage.APPEARANCE -> {
+            val context = androidx.compose.ui.platform.LocalContext.current
             val model = appearanceModel
             val state by model.state.collectAsStateWithLifecycle()
             val draft by model.draft.collectAsStateWithLifecycle()
             val mutation by model.mutation.collectAsStateWithLifecycle()
             AppearanceScreen(state, draft, mutation, onBack, model::refresh, model::edit, model::save,
-                onColorChange = model::editColor)
+                onColorChange = model::editColor, onLauncherSettings = {
+                    context.startActivity(android.content.Intent("com.greatwall.callring.LAUNCHER_SETTINGS").setPackage(context.packageName))
+                })
         }
         SettingsPage.POSITIONS -> {
             val model: PositionsViewModel = uiViewModel { PositionsViewModel(api) }

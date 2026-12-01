@@ -11,6 +11,8 @@
 - AGENTS.md 为规则入口；本文件集中维护全部项目规则、契约约定、验证与交付要求；README.md 仅说明功能、使用和用户可见限制。
 - 有用的设计结论与验收摘要就地更新本文件，不引用其他文档作为当前规则入口。原有文档保留作历史参考，不因清理引用而删除。机器基线、测试、原始日志和产物保留各自用途。
 
+桌面入口使用 DefaultLauncher 和 PhoneLauncher 两个 Manifest 别名，共同指向 CallringActivity；默认入口沿用品牌资源，第二套名称与图标由 app 资源定义。外观页打开包内 LauncherSettingsActivity，负责切换组件和系统选图、图片解码与固定快捷方式请求。2026-11-30 已用 API 35 隔离模拟器安装 backendQa，从外观页切换到来电记录并恢复默认，核对系统解析的启动组件；选取 PNG、更改名称、确认固定后，从主屏点击快捷方式进入 CallringActivity。
+
 名称与图标验收（2026-11-12）：完整统一门 backend/UI/app JVM 为 469/401/492 项，零失败、错误或跳过；71 项 Python 检查、架构守卫及双 lint 通过，13 项 Gradle 门除 contracts 为 NO-SOURCE 外均实际执行。Debug/Release APK 的显示名均为“扰喵簿”，包名不变，包内图标与源图逐像素一致。320×640 隔离模拟器的小组件专项 1 项通过，核对两种尺寸及主题色；仅更新隔离 QA 包检查桌面圆形图标，猫耳与书签保留、无预览白边。未安装或改动生产包，未调用真实 AI。原始统一门及设备证据保存在 `app/build/qa/backend-refactor/`、`app/build/qa/branding-executed/` 和 `app/build/qa/branding-device/`。
 
 ## 模块与职责

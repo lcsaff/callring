@@ -96,6 +96,8 @@ dependencies {
     // `implementation` (not exported), so the app module needs its own entry;
     // this also gives app/src/main/kotlin a compile classpath for FileProvider.
     implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.activity:activity:1.11.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime:2.9.4'
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:${rootProject.ext.callringVersions.coroutines}"
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20240303'

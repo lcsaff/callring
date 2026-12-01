@@ -39,6 +39,7 @@ fun AppearanceScreen(
     onBack: () -> Unit, onRetry: () -> Unit, onChange: (AppearanceSettings) -> Unit,
     onRetrySave: () -> Unit, registry: ThemeRegistry = ThemeRegistry.Default,
     onColorChange: (AppearanceSettings) -> Unit = onChange,
+    onLauncherSettings: (() -> Unit)? = null,
 ) {
     val value = draft ?: state.data
     CallringTheme((value ?: DefaultAppearance).rememberAppearanceThemeSpec(androidx.compose.foundation.isSystemInDarkTheme(), registry)) {
@@ -51,6 +52,7 @@ fun AppearanceScreen(
                     TextButton(onClick = onRetrySave) { Text("重试") }
                 }
                 if (value != null) AppearanceControls(value, mutation, onChange, onColorChange, registry)
+                onLauncherSettings?.let { TextButton(onClick = it) { Text("桌面图标与名称") } }
                 Spacer(Modifier.height(8.dp))
             }
         }
