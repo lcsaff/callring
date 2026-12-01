@@ -63,7 +63,11 @@ class RuleScreeningService : CallScreeningService() {
             details.accountHandle?.let { "${it.componentName.flattenToString()}|${it.id}" }
         try {
             val owner = graph
-            ScreeningController(scheduler, playback(owner), owner.incomingCalls).begin(
+            val call = OverlayCall(number, at, account)
+            val overlay = try { owner.incomingOverlay.also { it.begin(call) } } catch (_: Exception) { null }
+            ScreeningController(scheduler, playback(owner), owner.incomingCalls) { matched ->
+                if (overlay != null) handler.post { overlay.matched(call, matched.number) }
+            }.begin(
                 number,
                 at,
                 account,

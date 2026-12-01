@@ -25,6 +25,12 @@ class RuntimeReceiver : BroadcastReceiver() {
         }
         val app = context.applicationContext
         val graph = try { BackendProvider.from(app).backendGraph } catch (_: IllegalStateException) { return }
+        // Serialize with Telecom callbacks immediately, before the recording worker queues its IO.
+        when (event) {
+            RuntimeEventController.Event.RINGING, RuntimeEventController.Event.OFFHOOK,
+            RuntimeEventController.Event.IDLE -> graph.activeOverlay()?.observe()
+            else -> Unit
+        }
         val controller = RuntimeEventController(
             { graph.recordingSession.ringing() },
             { graph.recordingSession.answered() },

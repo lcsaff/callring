@@ -50,6 +50,7 @@ class ScreeningController(
     private val scheduler: ScreeningScheduler,
     private val playback: ScreeningPlayback,
     private val calls: IncomingCallOperations,
+    private val onMatched: (IncomingCallSession) -> Unit,
 ) {
     fun begin(
         number: String,
@@ -125,15 +126,15 @@ class ScreeningController(
             session = inspected
             if (phase == Phase.FINISHED || scheduler.nowMillis() >= inspectionDeadline) {
                 failInspection()
-                finalize(inspected, CallDecision.SYSTEM_RINGTONE_FALLBACK, inspected.assessment)
+                finalize(inspected, CallDecision.SYSTEM_RINGTONE_FALLBACK)
                 return
             }
             inspectionTimer?.cancel()
             val assessment = inspected.assessment
             if (assessment.silence) {
-                finish(inspected, true, CallDecision.QUIET_SILENCED, assessment, false)
+                finish(inspected, true, CallDecision.QUIET_SILENCED, false)
             } else if (!assessment.matched || !enabled || !safeCanReplace()) {
-                finish(inspected, false, inspected.initialDecision, assessment, false)
+                finish(inspected, false, inspected.initialDecision, false)
             } else {
                 phase = Phase.PREPARING
                 preparationDeadline = deadlineAfter(PREPARATION_MILLIS)
@@ -183,7 +184,7 @@ class ScreeningController(
                 return
             }
             if (latest.silence) {
-                finish(inspected, true, CallDecision.QUIET_SILENCED, latest, true)
+                finish(inspected, true, CallDecision.QUIET_SILENCED, true)
                 return
             }
             val committed =
@@ -201,7 +202,7 @@ class ScreeningController(
                     latest.whitelisted -> CallDecision.WHITELIST_ALLOWED
                     else -> CallDecision.SYSTEM_RINGTONE_FALLBACK
                 }
-            finish(inspected, committed, decision, latest, !committed)
+            finish(inspected, committed, decision, !committed)
         }
 
         fun fallback() {
@@ -211,7 +212,6 @@ class ScreeningController(
                 inspected,
                 false,
                 CallDecision.SYSTEM_RINGTONE_FALLBACK,
-                inspected.assessment,
                 true,
             )
         }
@@ -220,7 +220,6 @@ class ScreeningController(
             inspected: IncomingCallSession,
             silence: Boolean,
             decision: CallDecision,
-            latest: IncomingDecision,
             cancel: Boolean,
         ) {
             val ownsAudio = phase == Phase.PREPARING || phase == Phase.RECHECKING
@@ -239,7 +238,6 @@ class ScreeningController(
             finalize(
                 inspected,
                 if (!delivered && silence) CallDecision.SYSTEM_RINGTONE_FALLBACK else decision,
-                latest,
             )
         }
 
@@ -259,18 +257,20 @@ class ScreeningController(
         fun finalize(
             inspected: IncomingCallSession,
             decision: CallDecision,
-            latest: IncomingDecision,
         ) {
             if (finalized) return
             finalized = true
+            if (responseSucceeded && inspected.assessment.matched) {
+                try {
+                    onMatched(inspected)
+                } catch (_: Exception) {
+                    /* Presentation cannot affect call recording. */
+                }
+            }
             try {
                 calls.complete(inspected, decision)
             } catch (_: Exception) {
-                /* Presentation is independent. */
-            }
-            try {
-            } catch (_: Exception) {
-                /* UI cannot change the call response. */
+                /* The Telecom response has already been delivered. */
             }
         }
 

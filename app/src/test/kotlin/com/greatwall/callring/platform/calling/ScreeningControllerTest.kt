@@ -209,11 +209,37 @@ class ScreeningControllerTest {
         }
     }
 
+    @Test
+    fun matchedCallDispatchesAfterResponseWithRingtoneAndStatisticsDisabled() {
+        val rig = Rig()
+        rig.audio.onRead = { false }
+        rig.calls.initial["session"] = assessment().copy(statisticsEnabled = false)
+        rig.prepare()
+        assertEquals(listOf("31234"), rig.matched)
+    }
+
+    @Test
+    fun unmatchedOrFailedResponseSkipsOverlay() {
+        for (matched in listOf(false, true)) {
+            val rig = Rig()
+            rig.calls.initial["session"] = assessment(matched = matched)
+            rig.audio.onRead = { false }
+            rig.begin(onResponse = { if (matched) error("transport") })
+            rig.calls.runNext()
+            rig.clock.runCurrent()
+            assertTrue(rig.matched.isEmpty())
+        }
+    }
+
     private class Rig {
+        val matched = mutableListOf<String>()
         val clock = VirtualScheduler()
         val calls = FakeCalls()
         val audio = FakePlayback()
-        val controller = ScreeningController(clock, audio, calls)
+        val controller = ScreeningController(clock, audio, calls) { session ->
+            check(responses(session.sessionId).isNotEmpty())
+            matched += session.number
+        }
         val received = mutableListOf<Pair<String, Boolean>>()
 
         fun begin(id: String = "session", onResponse: (Boolean) -> Unit = {}) {

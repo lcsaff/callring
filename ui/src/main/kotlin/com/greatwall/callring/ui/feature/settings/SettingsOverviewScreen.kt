@@ -43,6 +43,10 @@ fun SettingsOverviewScreen(
             SwitchSettingRow("来电统计", data.statisticsEnabled, onStatistics, "记录并统计来电情况", enabled = !mutation.busy)
             FieldError(mutation, "statisticsEnabled")
             SettingRow("铃声", "导入、试听与恢复内置铃声", { onNavigate(SettingsPage.RINGTONE) })
+            SettingRow("来电悬浮窗", "响铃时显示姓名或号码和打扰分", {
+                context.startActivity(android.content.Intent("com.greatwall.callring.INCOMING_OVERLAY_SETTINGS")
+                    .setPackage(context.packageName))
+            })
         }
         SettingsCard("工作与评分") {
             SettingRow("工作时间", "统一上下班、午休时间", { onNavigate(SettingsPage.WORK) })

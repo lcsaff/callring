@@ -98,6 +98,18 @@ class BackendGraph(
             { com.greatwall.callring.CallCaptureService.phoneState(application, true, this) },
             recovery::recover, { diagnostics.enqueue(DiagnosticEvent.CALL_RECORD_FAILED) }).coordinator
     }
+    private val overlayDelegate = lazy {
+        com.greatwall.callring.platform.calling.AndroidIncomingOverlay(application) { number ->
+            val result = api.callers.getOverview(com.greatwall.callring.contracts.callers.OverviewQuery(number))
+            (result as? com.greatwall.callring.contracts.common.ApiResult.Success)?.value?.let {
+                it.profile.name to it.rollingScore.points
+            }
+        }
+    }
+    internal val incomingOverlay get() = synchronized(lifetime) { ensureOpen(); overlayDelegate.value }
+    internal fun activeOverlay() = synchronized(lifetime) {
+        if (!closed && overlayDelegate.isInitialized()) overlayDelegate.value else null
+    }
     val incomingCalls: IncomingCallCoordinator get() = synchronized(lifetime) { ensureOpen(); incomingDelegate.value }
     fun acceptsOperations(): Boolean = !closed
     private fun ensureOpen() { check(!closed) { "backend.closed" } }
@@ -109,6 +121,7 @@ class BackendGraph(
                 if (incomingDelegate.isInitialized()) incomingDelegate.value else null
             }
         }
+        if (overlayDelegate.isInitialized()) overlayDelegate.value.close()
         backupAccess.seal()
         if (recordingDelegate.isInitialized()) recordingDelegate.value.cancelPendingWork()
         synchronized(coordinator.fence) { /* drain guarded preference commits after sealing */ }

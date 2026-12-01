@@ -26,6 +26,10 @@
 
 `CallringApplication` 创建唯一业务图；主题偏好解释归 app/bridge，业务组件与表单状态归 ui/feature，纯视觉组件归 designsystem。六个根系统组件 RuntimeReceiver、CalendarSyncJobService、SyncJobService、RecordingJobService、CallCaptureService、RingPlaybackService 保留原 Manifest、Job、PendingIntent 身份与真实资源接线，工作流分别进入 RuntimeEventController、CalendarSyncJobController、CallLogSyncJobController、RecordingJobController、CaptureServiceController、PlaybackServiceController。ScreeningController / IncomingCallController 保持 platform/calling 的唯一实现。
 
+单行来电悬浮窗由 app 管理系统授权、设备本地开关和窗口生命周期。系统筛选响应后按已有号码规则准入，使用档案查询中的姓名和滚动评分。窗口只占内容宽度，上限为可用屏宽的三分之二，离开响铃状态即释放。锁屏展示服从系统窗口策略。旧编辑窗口的退役记录保留在历史验收中。
+
+2026-12-01 在 API 35 隔离模拟器的 backendQa 包通过设置页开启悬浮窗，使用模拟蜂窝来电触发系统筛选。在 320×640、160 dpi 屏幕上，仅号码卡片为 64×30 像素；实触拖动后位置改变，点击拨号器接听与拒接按钮后窗口释放，不匹配号码响铃期间未出现卡片。锁屏可见性及真实 SIM 来电仍待对应设备验证。
+
 ## 后续开发约束
 
 开工前明确功能归属、复用入口、数据与订阅影响和验收方法，按需求范围实施。
