@@ -7,7 +7,7 @@ def cache = new File(gradle.gradleUserHomeDir, 'callring/offline-assets')
 def entries = new groovy.json.JsonSlurper().parse(manifest)
 def aar = new File(cache, entries.find { it.name.endsWith('.aar') }.name)
 def assets = layout.buildDirectory.dir('generated/offlineAssets')
-def pinned = entries.collect { [new File(cache, it.name), it.url, it.sha256] }
+def pinned = entries.collect { [new File(cache, it.name), projectDir.toURI().resolve(it.url), it.sha256] }
 def sha256 = { File file ->
     def digest = MessageDigest.getInstance('SHA-256')
     file.withInputStream { input ->
@@ -30,7 +30,7 @@ def prepare = tasks.register('prepareOfflineAssets') {
             if (!file.exists()) {
                 def temp = Files.createTempFile(cache.toPath(), 'offline-', '.part')
                 try {
-                    def connection = new URI(url).toURL().openConnection()
+                    def connection = url.toURL().openConnection()
                     connection.connectTimeout = 30_000
                     connection.readTimeout = 120_000
                     connection.setRequestProperty('User-Agent', 'CallRing-build')
