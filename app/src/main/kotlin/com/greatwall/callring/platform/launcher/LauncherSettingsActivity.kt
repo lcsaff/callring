@@ -16,8 +16,6 @@ import android.widget.*
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
-import com.greatwall.callring.R
-import com.greatwall.callring.ui.app.CallringActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -53,13 +51,18 @@ class LauncherSettingsActivity : ComponentActivity() {
         heading("应用图标与名称")
         val group = RadioGroup(this)
         panel.addView(group)
-        val presets = listOf("DefaultLauncher" to com.greatwall.callring.ui.R.string.callring_app_name, "PhoneLauncher" to R.string.phone_launcher_name)
-        val components = presets.map { ComponentName(packageName, "com.greatwall.callring." + it.first) }
+        val components = listOf("DefaultLauncher", "PhoneLauncher").map {
+            ComponentName(packageName, "com.greatwall.callring.$it")
+        }
+        val presets = components.map {
+            packageManager.getActivityInfo(it, PackageManager.MATCH_DISABLED_COMPONENTS)
+        }
+        val defaultPreset = presets.first()
         val selected = if (packageManager.getComponentEnabledSetting(components[1]) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) 1 else 0
-        presets.forEachIndexed { index, (_, name) ->
+        presets.forEachIndexed { index, preset ->
             group.addView(RadioButton(this).apply {
                 id = android.view.View.generateViewId()
-                setText(name)
+                text = preset.loadLabel(packageManager)
                 isChecked = index == selected
                 setOnClickListener { selectPreset(components[index], components[1 - index]) }
             })
@@ -71,7 +74,7 @@ class LauncherSettingsActivity : ComponentActivity() {
         label = EditText(this).apply {
             hint = "快捷方式名称"
             setSingleLine()
-            setText(savedInstanceState?.getString("label") ?: getString(com.greatwall.callring.ui.R.string.callring_app_name))
+            setText(savedInstanceState?.getString("label") ?: defaultPreset.loadLabel(packageManager))
         }
         panel.addView(label)
         pin = button("添加到桌面") {
@@ -80,7 +83,7 @@ class LauncherSettingsActivity : ComponentActivity() {
             else photo?.let { bitmap ->
                 val shortcut = ShortcutInfo.Builder(this, java.util.UUID.randomUUID().toString())
                     .setShortLabel(name).setIcon(Icon.createWithBitmap(bitmap))
-                    .setIntent(Intent(this, CallringActivity::class.java).setAction(Intent.ACTION_VIEW)).build()
+                    .setIntent(Intent(Intent.ACTION_VIEW).setClassName(packageName, defaultPreset.targetActivity)).build()
                 if (!manager.requestPinShortcut(shortcut, null)) toast("当前桌面不支持添加快捷方式")
             }
         }
